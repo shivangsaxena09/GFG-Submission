@@ -1,10 +1,10 @@
 ## 01. 🌟 C++ Solution || Easy Approach and Step by Step Explanation
 
-The problem can be found at the following link: [Question Link](https://www.geeksforgeeks.org/problems/detect-cycle-in-an-undirected-graph/1)
+The problem can be found at the following link: [Question Link](https://www.geeksforgeeks.org/problems/bipartite-graph/1)
 
 ### Problem Description
 
-**Task:** Given an undirected graph with V vertices numbered from 0 to V - 1, represented by an adjacency list adj[][], where adj[u] contains all vertices adjacent to vertex u, find if the graph contains a cycle.Return true if the graph contains a cycle; otherwise, return false.Note: The graph may consist of multiple connected components.Examples:Input: adj[][] = [[1, 2], [0, 2], [0, 1, 3], [2]]
+**Task:** Given an undirected graph represented by an adjacency list adj[][], check whether the graph is bipartite or not.A bipartite graph is a graph whose vertices can be colored using two colors such that no two adjacent vertices have the same color. Equivalently, the vertices can be divided into two disjoint sets such that:Every edge connects a vertex from one set to a vertex in the other set.No edge connects two vertices within the same set.Examples:Input: adj[][] = [[1], [0, 2], [1]]
 
 #### Examples
 
@@ -12,19 +12,9 @@ The problem can be found at the following link: [Question Link](https://www.geek
 
 - **Output:**
 ```text
-true 1 - > 2 - > 0 - > 1 is a cycle.
+true
 ```
-
-##### Example 2
-
-- **Input:**
-```text
-adj[][] = [[1], [0, 2], [1, 3], [2]]
-```
-- **Output:**
-```text
-false No cycle in the graph.
-```
+- **Explanation:** The vertices can be colored using two colors such that every pair of adjacent vertices has different colors.Input: adj[][] = [[3, 2], [2], [0, 1, 3], [0, 2]]Output: false Explanation: The vertices form a triangle, so it is not possible to color them using two colors without two adjacent vertices having the same color.
 
 ### Time and Auxiliary Space Complexity
 
@@ -35,43 +25,49 @@ false No cycle in the graph.
 
 #### Solution 1 (Java)
 
-- **Submitted:** 2026-12-01 22:25:48
+- **Submitted:** 2026-12-02 19:50:47
 - **Status:** Correct
 - **Marks:** 4
 
 ```java
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Queue;
 
 class Solution {
-    public boolean isCycle(ArrayList<ArrayList<Integer>> adj) {
-        int V = adj.size();
-        boolean[] visited = new boolean[V];
-        for (int i = 0; i < V; i++) {
-            if (!visited[i]) {
-                if (dfs(i, -1, visited, adj)) {
-                    return true;
+    public boolean isBipartite(ArrayList<ArrayList<Integer>> adj) {
+        int n = adj.size();
+        int[] color = new int[n];
+        Arrays.fill(color, -1);
+
+        for (int start = 0; start < n; start++) {
+            if (color[start] != -1) {
+                continue;
+            }
+
+            Queue<Integer> queue = new ArrayDeque<>();
+            color[start] = 0;
+            queue.offer(start);
+
+            while (!queue.isEmpty()) {
+                int u = queue.poll();
+                int nextColor = 1 - color[u];
+
+                for (int v : adj.get(u)) {
+                    if (color[v] == -1) {
+                        color[v] = nextColor;
+                        queue.offer(v);
+                    } else if (color[v] == color[u]) {
+                        return false;
+                    }
                 }
             }
         }
-        return false;
-    }
 
-    private boolean dfs(int node, int parent, boolean[] visited, ArrayList<ArrayList<Integer>> adj) {
-        visited[node] = true;
-
-        for (int neighbor : adj.get(node)) {
-            if (!visited[neighbor]) {
-                if (dfs(neighbor, node, visited, adj)) {
-                    return true;
-                }
-            } else if (neighbor != parent) {
-                return true;
-            }
-        }
-
-        return false;
+        return true;
     }
 }
 ```
 
-*Generated on: 01/12/2026, 22:26:03*
+*Generated on: 02/12/2026, 19:51:00*
