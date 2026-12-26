@@ -1,82 +1,68 @@
 ## 01. 🌟 C++ Solution || Easy Approach and Step by Step Explanation
 
-The problem can be found at the following link: [Question Link](https://www.geeksforgeeks.org/problems/nth-term-in-product-of-previous-k-terms-series/1)
+The problem can be found at the following link: [Question Link](https://www.geeksforgeeks.org/problems/minimum-deques-to-sort-an-array/1)
 
 ### Problem Description
 
-**Task:** Given an integer n and an array arr[] of size k, representing the first k terms of a sequence, find the term F(n). Each subsequent term is defined as the product of the previous k terms.The sequence is defined as follows:F(i) = arr[i], for 0 ≤ i < k.F(i) = F(i - 1) × F(i - 2) × ... × F(i - k), for i ≥ k.Here, F(i) represents the term at index i. Since the answer can be very large, return it modulo 10⁹ + 7.Note: The sequence follows zero-based indexing.Examples:Input: n = 5, arr[] = [1, 2]Output: 32Explanation: Each term is the product of the previous two terms. The sequence is [1, 2, 2, 4, 8, 32]. Therefore, F_5 = 32.Input: n = 5, arr[] = [1, 2, 3]Output: 648Explanation: Each term is the product of the previous three terms. The sequence is [1, 2, 3, 6, 36, 648]. Therefore, F_5 = 648.Input: n = 7, arr[] = [2, 3]Output: 408146688Explanation: The sequence is [2, 3, 6, 18, 108, 1944, 209952, 408146688]. Therefore, F_7 = 408146688.
+**Task:** Given an array arr[] of distinct integers, find the minimum number of deques required to arrange the elements in increasing order.Process the elements from left to right. Each element must be inserted at either the front or the back of any existing deque, or into a new empty deque.Once inserted, an element cannot be moved or removed.After processing all elements, each deque must contain its elements in increasing order. The deques can be arranged in some order such that concatenating them gives the sorted array.Examples:Input: arr[] = [3, 6, 0, 9, 5, 4]Output: 2Explanation: After inserting 3, 6, 0, 9, deque holds [0, 3, 6, 9], and 5 cannot be inserted at either end while maintaining the increasing order. Hence, one deque is not enough. The elements can be arranged into two deques: [0, 3] and [4, 5, 6, 9]. Concatenating them forms a sorted array. Hence, the minimum number of deques required is 2.Input: arr[] = [50, 45, 55, 60, 65, 40, 70, 35, 30, 75]Output: 1Explanation: All elements can be inserted into a single deque to obtain [30, 35, 40, 45, 50, 55, 60, 65, 70, 75]. Hence, only one deque is required.
 
 ### Time and Auxiliary Space Complexity
 
-- **Expected Time Complexity:** O(n)
-- **Expected Auxiliary Space Complexity:** O(k)
+- **Expected Time Complexity:** O(n log n)
+- **Expected Auxiliary Space Complexity:** O(n)
 
 ### Accepted Solutions (1)
 
 #### Solution 1 (Java)
 
-- **Submitted:** 2026-12-25 12:33:17
+- **Submitted:** 2026-12-26 20:55:20
 - **Status:** Correct
 - **Marks:** 4
 
 ```java
+import java.util.*;
+
 class Solution {
-    private static final long MOD = 1_000_000_007L;
-
-    public int findNthTerm(int n, int[] arr) {
-        int k = arr.length;
-        if (n < k) {
-            return (int) (arr[n] % MOD);
+    public int minDeques(int[] arr) {
+        int n = arr.length;
+        int[][] items = new int[n][2];
+        for (int i = 0; i < n; i++) {
+            items[i][0] = arr[i];
+            items[i][1] = i;
         }
+        Arrays.sort(items, Comparator.comparingInt(a -> a[0]));
 
-        long[] seq = new long[n + 1];
-        long prod = 1;
-        int zeroCount = 0;
-
-        for (int i = 0; i < k; i++) {
-            long val = arr[i] % MOD;
-            seq[i] = val;
-            if (val == 0) {
-                zeroCount++;
-            } else {
-                prod = (prod * val) % MOD;
+        int deques = 0;
+        int i = 0;
+        while (i < n) {
+            deques++;
+            int prevIdx = items[i][1];
+            boolean goingDown = true;
+            i++;
+            while (i < n) {
+                int currIdx = items[i][1];
+                if (goingDown) {
+                    if (currIdx < prevIdx) {
+                        prevIdx = currIdx;
+                        i++;
+                    } else {
+                        goingDown = false;
+                        prevIdx = currIdx;
+                        i++;
+                    }
+                } else {
+                    if (currIdx > prevIdx) {
+                        prevIdx = currIdx;
+                        i++;
+                    } else {
+                        break;
+                    }
+                }
             }
         }
-
-        for (int i = k; i <= n; i++) {
-            long cur = (zeroCount > 0) ? 0L : prod;
-            seq[i] = cur;
-
-            long out = seq[i - k];
-            if (out == 0) {
-                zeroCount--;
-            } else {
-                prod = (prod * modPow(out, MOD - 2, MOD)) % MOD;
-            }
-
-            if (cur == 0) {
-                zeroCount++;
-            } else {
-                prod = (prod * cur) % MOD;
-            }
-        }
-
-        return (int) seq[n];
-    }
-
-    private long modPow(long base, long exp, long mod) {
-        long res = 1;
-        base %= mod;
-        while (exp > 0) {
-            if ((exp & 1L) == 1L) {
-                res = (res * base) % mod;
-            }
-            base = (base * base) % mod;
-            exp >>= 1L;
-        }
-        return res;
+        return deques;
     }
 }
 ```
 
-*Generated on: 25/12/2026, 12:33:45*
+*Generated on: 26/12/2026, 20:56:14*
